@@ -1,0 +1,11 @@
+product_id,supplier_name,available_quantity,unit_price,lead_time_days,reliability_score,supplier_location
+P101,TechSource India,200,52000,3,95,India
+P101,Global Electronics,300,49500,7,88,China
+P103,SmartTech India,150,650,2,96,India
+P103,Global Components,250,580,6,87,China
+P105,Display Hub,100,8500,4,94,India
+P105,Asia Display Co,200,7900,8,86,Taiwan
+P107,StorageTech India,120,4200,3,93,India
+P107,Global Storage,200,3900,7,85,China
+P109,Network Solutions India,100,1800,3,95,India
+P109,Asia Network Co,150,1650,8,87,Taiwan

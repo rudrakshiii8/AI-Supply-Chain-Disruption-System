@@ -1,0 +1,11 @@
+product_id,product_name,supplier,stock_quantity,reorder_level,daily_demand,expected_restock_days,supplier_location
+P101,Laptop,Dell Suppliers,45,50,12,5,China
+P102,Smartphone,Mobile Distributors,120,40,15,3,India
+P103,Wireless Mouse,Tech Supplies,25,30,8,7,China
+P104,Keyboard,Computer World,80,35,10,4,India
+P105,Monitor,Display Solutions,18,25,6,8,Taiwan
+P106,Headphones,Audio Traders,60,30,9,5,India
+P107,SSD,Storage Suppliers,15,25,7,10,China
+P108,Printer,Office Tech,35,20,4,6,Japan
+P109,Router,Network Solutions,12,20,5,9,Taiwan
+P110,Webcam,Digital Supplies,55,25,6,4,India

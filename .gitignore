@@ -1,0 +1,25 @@
+
+# API keys and secrets
+.env
+.env.*
+
+# Virtual environments
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# IDE settings
+.vscode/
+
+# Temporary files
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Large Kaggle dataset - download separately
+data/DataCoSupplyChainDataset.csv
