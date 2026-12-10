@@ -3,6 +3,7 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 from agent.workflow import build_workflow
+from tools.email_agent import get_supplier_email, send_supplier_email
 
 
 # --------------------------------------------------
@@ -181,6 +182,9 @@ if "approval_history" not in st.session_state:
 
 if "simulated_purchase_orders" not in st.session_state:
     st.session_state.simulated_purchase_orders = []
+
+if "sent_supplier_emails" not in st.session_state:
+    st.session_state.sent_supplier_emails = {}
 
 
 # --------------------------------------------------
@@ -891,6 +895,99 @@ elif page == "Recovery & Approval":
                     f"This supplier option has already been marked {current_status}."
                 )
 
+            # --------------------------------------------------
+            # GMAIL SUPPLIER EMAIL AUTOMATION (MANAGER CONTROLLED)
+            # --------------------------------------------------
+
+            if current_status == "APPROVED":
+
+                st.divider()
+                st.markdown("### 📧 Supplier Email Automation")
+
+                email_key = option_key(selected_option)
+
+                if email_key in st.session_state.sent_supplier_emails:
+                    st.success("Supplier email has already been sent in this session.")
+                    st.write(
+                        "Gmail message ID:",
+                        st.session_state.sent_supplier_emails[email_key]
+                    )
+                else:
+                    try:
+                        supplier_email = get_supplier_email(
+                            selected_option.get("product_id"),
+                            selected_option.get("supplier_name")
+                        )
+
+                        if not supplier_email:
+                            st.warning(
+                                "No valid email address was found for this supplier "
+                                "in data/suppliers.csv. Check the email column."
+                            )
+                        else:
+                            email_subject = (
+                                f"Supply Request - Product "
+                                f"{selected_option.get('product_id')}"
+                            )
+
+                            email_body = (
+                                f"Dear {selected_option.get('supplier_name')},\n\n"
+                                "We are contacting you regarding a supply requirement.\n\n"
+                                f"Product ID: {selected_option.get('product_id')}\n"
+                                f"Required Quantity: {selected_option.get('quantity')}\n"
+                                f"Expected Lead Time: "
+                                f"{selected_option.get('lead_time_days')} days\n\n"
+                                "Please confirm product availability and delivery details.\n\n"
+                                "Regards,\nSupply Chain Management Team"
+                            )
+
+                            st.write("**Recipient:**", supplier_email)
+                            st.text_input(
+                                "Email subject",
+                                value=email_subject,
+                                disabled=True,
+                                key="supplier_email_subject_preview"
+                            )
+                            st.text_area(
+                                "Email preview",
+                                value=email_body,
+                                height=190,
+                                disabled=True,
+                                key="supplier_email_body_preview"
+                            )
+
+                            confirm_send = st.checkbox(
+                                "I have checked the recipient and approve sending this email.",
+                                key="confirm_supplier_email_send"
+                            )
+
+                            if st.button(
+                                "📨 Send Supplier Email",
+                                disabled=not confirm_send,
+                                key="send_supplier_email_button"
+                            ):
+                                try:
+                                    with st.spinner("Sending supplier email through Gmail..."):
+                                        gmail_message_id = send_supplier_email(
+                                            supplier_email,
+                                            selected_option.get("supplier_name"),
+                                            email_subject,
+                                            email_body
+                                        )
+
+                                    st.session_state.sent_supplier_emails[email_key] = (
+                                        gmail_message_id or "Sent (message ID unavailable)"
+                                    )
+                                    st.success("Supplier email sent successfully through Gmail.")
+                                    st.write("Gmail message ID:", gmail_message_id)
+                                    st.rerun()
+
+                                except Exception as email_error:
+                                    st.error(f"Email sending failed: {email_error}")
+
+                    except Exception as lookup_error:
+                        st.error(f"Could not prepare supplier email: {lookup_error}")
+
         st.divider()
 
         st.markdown("### Approval History")
@@ -922,9 +1019,11 @@ elif page == "Recovery & Approval":
             st.info("No purchase orders have been approved yet.")
 
         st.warning(
-            "Demo limitation: approval records are stored in Streamlit session "
-            "state and may reset when the app session/server restarts. "
-            "No real supplier order or email is sent."
+            "Demo limitation: purchase orders are simulated and approval/email "
+            "history is stored in Streamlit session state, so it may reset when "
+            "the app session/server restarts. Supplier emails are real Gmail "
+            "messages and are sent only after the manager checks the confirmation box "
+            "and clicks Send Supplier Email."
         )
 
 

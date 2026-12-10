@@ -2,6 +2,12 @@
 # API keys and secrets
 .env
 .env.*
+!.env.example
+
+# Gmail OAuth credentials
+credentials.json
+token.json
+client_secret*.json
 
 # Virtual environments
 venv/
@@ -9,7 +15,7 @@ venv/
 
 # Python cache
 __pycache__/
-*.pyc
+*.py[cod]
 
 # IDE settings
 .vscode/
